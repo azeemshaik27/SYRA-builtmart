@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="SYRA Hardware — Premium Retailer billing terminal and product catalog.">
+<title>SYRA — Retailer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root{
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --ink: #14130F;
+    --ink-soft: #726E64;
+    --ink-faint: #B5B0A3;
+    --line: #E4E0D6;
+    --accent: #9C8654;
+    --accent-deep: #6E5C34;
+    --danger: #8A4B3B;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  button, input, select{ font-family:inherit; }
+
+  /* ============ LOGIN ============ */
+  #loginScreen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .login-card{
+    width:100%;
+    max-width:360px;
+    text-align:center;
+  }
+  .login-card .mark{
+    font-family:'Cormorant Garamond', serif;
+    font-size:34px;
+    letter-spacing:8px;
+    margin-bottom:6px;
+  }
+  .login-card .sub{
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:44px;
+  }
+  .field{ text-align:left; margin-bottom:22px; }
+  .field label{
+    display:block;
+    font-size:10.5px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:8px;
+  }
+  .field input{
+    width:100%;
+    border:none;
+    border-bottom:1px solid var(--line);
+    background:transparent;
+    padding:8px 2px;
+    font-size:14px;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .25s ease;
+  }
+  .field input:focus{ border-color:var(--ink); }
+  .login-btn{
+    width:100%;
+    padding:13px 0;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    cursor:pointer;
+    margin-top:10px;
+    transition:background .25s ease;
+  }
+  .login-btn:hover{ background:var(--accent-deep); }
+  .login-note{
+    margin-top:18px;
+    font-size:10.5px;
+    color:var(--ink-faint);
+    line-height:1.6;
+  }
+  .login-error{
+    font-size:11px;
+    color:var(--danger);
+    margin-top:-8px;
+    margin-bottom:14px;
+    display:none;
+  }
+
+  /* ============ APP SHELL ============ */
+  #appScreen{ display:none; }
+
+  .app{
+    display:grid;
+    grid-template-columns: 1.55fr 1fr;
+    min-height:100vh;
+  }
+  @media (max-width: 900px){ .app{ grid-template-columns:1fr; } }
+
+  .brandbar{
+    grid-column:1 / -1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:26px 40px;
+    border-bottom:1px solid var(--line);
+  }
+  @media (max-width:640px){ .brandbar{ padding:20px 20px; } }
+  .brandbar .mark{
+    font-family:'Cormorant Garamond', serif;
+    font-size:26px;
+    letter-spacing:6px;
+    text-transform:uppercase;
+  }
+  .brandbar .right{ display:flex; align-items:center; gap:22px; }
+  .textbtn{
+    background:none; border:none; cursor:pointer;
+    font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase;
+    color:var(--ink-soft);
+    transition:color .2s ease;
+    padding:0;
+  }
+  .textbtn:hover{ color:var(--ink); }
+  .textbtn.primary{ color:var(--ink); }
+  .textbtn.primary:hover{ color:var(--accent-deep); }
+
+  .catalog{ padding:40px 56px 80px; }
+  @media (max-width:640px){ .catalog{ padding:28px 20px 60px; } }
+
+  .catalog .eyebrow{
+    font-size:11px; letter-spacing:2.5px; text-transform:uppercase;
+    color:var(--ink-soft); margin-bottom:10px;
+  }
+  .catalog h1{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:500; font-size:34px;
+    margin:0 0 30px; letter-spacing:0.3px;
+  }
+
+  .tabs{
+    display:flex; gap:26px; margin-bottom:36px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .tab{
+    position:relative; padding-bottom:14px;
+    font-size:11.5px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--ink-faint); cursor:pointer;
+    transition:color .3s ease;
+  }
+  .tab::after{
+    content:""; position:absolute; left:0; right:100%; bottom:-1px; height:1px;
+    background:var(--ink); transition:right .35s cubic-bezier(.65,0,.35,1);
+  }
+  .tab:hover{ color:var(--ink-soft); }
+  .tab.active{ color:var(--ink); }
+  .tab.active::after{ right:0; }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
+    gap:34px 26px;
+  }
+  .card{ opacity:0; animation:rise .45s ease forwards; }
+  @keyframes rise{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+  .swatch{
+    width:100%; aspect-ratio:4/3;
+    background:linear-gradient(150deg, #EFEBE1, #E1DCCC 60%, #D8D2BE);
+    position:relative; overflow:hidden; margin-bottom:12px;
+  }
+  .swatch .tag{
+    position:absolute; top:9px; left:9px;
+    font-size:9.5px; letter-spacing:1.4px; text-transform:uppercase;
+    color:var(--ink-soft); background:rgba(255,255,255,0.78); padding:3px 6px;
+  }
+  .swatch .initials{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond',serif; font-size:38px; color:rgba(20,19,15,0.16);
+  }
+  .card .name{ font-size:13.5px; font-weight:500; margin-bottom:3px; }
+  .card .meta{ font-size:10.5px; color:var(--ink-faint); margin-bottom:9px; }
+  .card .row{ display:flex; align-items:center; justify-content:space-between; }
+  .card .price{ font-size:14px; }
+  .card .unit{ font-size:10px; color:var(--ink-faint); display:block; margin-top:1px; }
+  .addbtn{
+    background:none; border:none; font-size:10.5px; letter-spacing:1.8px; text-transform:uppercase;
+    color:var(--ink); cursor:pointer; padding:6px 0; position:relative;
+  }
+  .addbtn::after{ content:""; position:absolute; left:0; bottom:2px; width:100%; height:1px; background:var(--ink); }
+  .addbtn:hover{ color:var(--accent-deep); }
+  .addbtn.pulsed{ animation:pulse .4s ease; }
+  @keyframes pulse{ 0%{letter-spacing:1.8px;} 40%{letter-spacing:3px; opacity:0.4;} 100%{letter-spacing:1.8px; opacity:1;} }
+  .empty-catalog{
+    grid-column:1/-1; padding:60px 0; text-align:center;
+    font-family:'Cormorant Garamond',serif; font-size:18px; color:var(--ink-faint);
+  }
+
+  /* ============ Panel ============ */
+  .panel{
+    background:var(--surface);
+    border-left:1px solid var(--line);
+    padding:40px 40px 36px;
+    position:sticky; top:0; align-self:start; min-height:100vh;
+  }
+  @media (max-width:640px){ .panel{ padding:28px 22px; } }
+  .panel .eyebrow{ font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; }
+  .panel h2{ font-family:'Cormorant Garamond', serif; font-weight:500; font-size:24px; margin:0 0 2px; }
+  .panel .refline{ font-size:10.5px; color:var(--ink-faint); display:flex; justify-content:space-between; margin-bottom:26px; }
+
+  .lines{ min-height:40px; }
+  .empty-state{
+    padding:44px 0; text-align:center; font-family:'Cormorant Garamond', serif; font-size:16px; color:var(--ink-faint);
+  }
+  .line-item{ padding:15px 0; border-bottom:1px solid var(--line); animation:slidein .4s cubic-bezier(.25,.8,.35,1); }
+  @keyframes slidein{ from{opacity:0; transform:translateX(14px);} to{opacity:1; transform:translateX(0);} }
+  .li-top{ display:flex; justify-content:space-between; margin-bottom:6px; gap:10px; }
+  .li-name{ font-size:13px; font-weight:500; line-height:1.35; }
+  .li-total{ font-size:13px; white-space:nowrap; }
+  .li-bottom{ display:flex; justify-content:space-between; align-items:center; }
+  .qty-controls{ display:flex; align-items:center; gap:10px; font-size:11px; color:var(--ink-soft); }
+  .qty-controls button{
+    width:18px; height:18px; border:1px solid var(--ink-faint); background:none; border-radius:50%;
+    color:var(--ink); font-size:11px; line-height:1; cursor:pointer; transition:border-color .2s ease, color .2s ease;
+  }
+  .qty-controls button:hover{ border-color:var(--ink); color:var(--accent-deep); }
+  .li-remove{ background:none; border:none; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--ink-faint); cursor:pointer; }
+  .li-remove:hover{ color:var(--accent-deep); }
+
+  .totals{ margin-top:20px; }
+  .totals .row{ display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:8px; color:var(--ink-soft); }
+  .gst-breakdown div{ display:flex; justify-content:space-between; font-size:11px; color:var(--ink-faint); margin-bottom:4px; }
+  .grand-row{ display:flex; justify-content:space-between; align-items:baseline; border-top:1px solid var(--ink); padding-top:13px; margin-top:13px; }
+  .grand-row .label{ font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--ink-soft); }
+  .grand-row .amt{ font-family:'Cormorant Garamond', serif; font-size:25px; font-weight:500; }
+  .grand-row .amt.tick{ animation:tick .45s ease; }
+  @keyframes tick{ 0%{opacity:0.25; transform:translateY(3px);} 100%{opacity:1; transform:translateY(0);} }
+
+  .print-btn{
+    width:100%; margin-top:22px; padding:13px 0;
+    background:var(--ink); color:#fff; border:none;
+    font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer;
+    transition:background .25s ease;
+  }
+  .print-btn:hover{ background:var(--accent-deep); }
+  .print-btn:disabled{ background:var(--ink-faint); cursor:not-allowed; }
+
+  .footnote{ margin-top:16px; font-size:10px; color:var(--ink-faint); text-align:center; line-height:1.6; }
+
+  /* ============ Add Product Drawer ============ */
+  .overlay{
+    display:none; position:fixed; inset:0; background:rgba(20,19,15,0.35);
+    z-index:40; opacity:0; transition:opacity .25s ease;
+  }
+  .overlay.show{ display:block; opacity:1; }
+  .drawer{
+    position:fixed; top:0; right:0; height:100vh; width:100%; max-width:420px;
+    background:var(--surface); z-index:41; padding:40px 34px;
+    transform:translateX(100%); transition:transform .35s cubic-bezier(.25,.8,.35,1);
+    overflow-y:auto;
+  }
+  .drawer.show{ transform:translateX(0); }
+  .drawer .eyebrow{ font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; }
+  .drawer h3{ font-family:'Cormorant Garamond', serif; font-weight:500; font-size:26px; margin:0 0 30px; }
+  .drawer .field{ margin-bottom:20px; }
+  .drawer select{
+    width:100%; border:none; border-bottom:1px solid var(--line); background:transparent;
+    padding:8px 2px; font-size:14px; color:var(--ink); outline:none;
+  }
+  .drawer .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .drawer-actions{ display:flex; gap:14px; margin-top:30px; }
+  .drawer-actions .textbtn{ font-size:11px; }
+  .drawer .save-btn{
+    flex:1; padding:12px 0; background:var(--ink); color:#fff; border:none;
+    font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer;
+  }
+  .drawer .save-btn:hover{ background:var(--accent-deep); }
+  .drawer .close-x{
+    position:absolute; top:36px; right:34px; background:none; border:none; cursor:pointer;
+    font-size:20px; color:var(--ink-soft); line-height:1;
+  }
+  .drawer .close-x:hover{ color:var(--ink); }
+  .field-note{ font-size:10px; color:var(--ink-faint); margin-top:-12px; margin-bottom:18px; }
+
+  .qty-print{ display:none; }
+
+  /* ============ Print ============ */
+  @media print{
+    .brandbar, .catalog, .overlay, .drawer, .qty-controls, .li-remove, .print-btn, .textbtn { display:none !important; }
+    .app{ display:block; }
+    .panel{ border:none; padding:0; position:static; min-height:0; }
+    body{ background:#fff; }
+    .qty-print{ display:block !important; font-size:11px; color:var(--ink-soft); margin-top:2px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="mark">SYRA</div>
+    <div class="sub">Retailer Access</div>
+    <div class="field">
+      <label>Retailer ID</label>
+      <input type="text" id="loginUser" placeholder="e.g. syra-retailer">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <div class="login-error" id="loginError">Enter both a retailer ID and password to continue.</div>
+    <button class="login-btn" id="loginBtn">Sign In</button>
+    <div class="login-note">Demo login — use <b>admin</b> as Retailer ID to enable price editing.<br>Connect this to your real authentication service before going live.</div>
+  </div>
+</div>
+
+<!-- ============ APP SCREEN ============ -->
+<div id="appScreen">
+  <div class="app">
+    <div class="brandbar">
+      <div class="mark">SYRA <span id="adminBadge" style="font-size:9.5px; font-family:'Inter',sans-serif; letter-spacing:1.5px; background:var(--accent); color:#fff; padding:3px 6px; vertical-align:middle; margin-left:12px; font-weight:600; display:none; border-radius:2px;">ADMIN MODE</span></div>
+      <div class="right">
+        <button class="textbtn primary" id="openDrawerBtn">+ Add Product</button>
+        <button class="textbtn" id="logoutBtn">Log Out</button>
+      </div>
+    </div>
+
+    <div class="catalog">
+      <div class="eyebrow">Building Materials — Live Catalogue</div>
+      <h1>The Catalogue</h1>
+      <div class="tabs" id="tabs"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="eyebrow">Order Summary</div>
+      <h2>Current Bill</h2>
+      <div class="refline"><span id="invNo">REF 000000</span><span id="invDate"></span></div>
+
+      <div class="lines" id="lines"></div>
+      <div class="empty-state" id="emptyState">Nothing added yet — select items from the catalogue.</div>
+
+      <div class="totals">
+        <div class="row"><span>Subtotal</span><span id="subtotal">₹0.00</span></div>
+        <div class="gst-breakdown" id="gstBreakdown"></div>
+        <div class="grand-row">
+          <span class="label">Total</span>
+          <span class="amt" id="grandTotal">₹0.00</span>
+        </div>
+      </div>
+
+      <button class="print-btn" id="printBtn" disabled>Print Invoice</button>
+      <div class="footnote">All prices inclusive of applicable GST<br>SYRA Hardware — Retailer Terminal</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Add Product Drawer ============ -->
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <button class="close-x" id="closeDrawerBtn">&times;</button>
+  <div class="eyebrow">New Entry</div>
+  <h3>Add Product</h3>
+
+  <div class="field">
+    <label>Product Name</label>
+    <input type="text" id="pName" placeholder="e.g. MS Flat Bar 25mm">
+  </div>
+
+  <div class="field">
+    <label>Category</label>
+    <select id="pCategory">
+      <option value="iron_pipes">Iron Pipes</option>
+      <option value="iron_steel">Iron & Steel</option>
+      <option value="cement">Cement</option>
+      <option value="tools">Tools</option>
+      <option value="__new__">+ New category…</option>
+    </select>
+  </div>
+  <div class="field" id="newCategoryField" style="display:none;">
+    <label>New Category Name</label>
+    <input type="text" id="pNewCategory" placeholder="e.g. Fasteners">
+  </div>
+
+  <div class="grid2">
+    <div class="field">
+      <label>Unit Price (₹)</label>
+      <input type="number" id="pPrice" placeholder="0.00" min="0" step="0.01">
+    </div>
+    <div class="field">
+      <label>Unit</label>
+      <select id="pUnit">
+        <option value="piece">Piece</option>
+        <option value="kg">Kg</option>
+        <option value="bag">Bag</option>
+        <option value="sheet">Sheet</option>
+        <option value="pair">Pair</option>
+        <option value="packet">Packet</option>
+        <option value="meter">Meter</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="field">
+      <label>GST Rate</label>
+      <select id="pGst">
+        <option value="5">5%</option>
+        <option value="12">12%</option>
+        <option value="18" selected>18%</option>
+        <option value="28">28%</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>HSN Code</label>
+      <input type="text" id="pHsn" placeholder="e.g. 7306">
+    </div>
+  </div>
+  <div class="field-note">HSN code is required for GST-compliant invoices — check with your accountant if unsure.</div>
+
+  <div class="drawer-actions">
+    <button class="textbtn" id="cancelDrawerBtn" style="padding:12px 18px;">Cancel</button>
+    <button class="save-btn" id="saveProductBtn">Add to Catalogue</button>
+  </div>
+</div>
+
+<script>
+/* ---------------------------------------------------------
+   In production:
+   - Replace ITEMS with a fetch() from your product API
+   - Replace the login handler with real auth (e.g. JWT session)
+   - Replace addProduct() to also POST the new item to your backend
+     so it's saved and visible to the retailer next session
+--------------------------------------------------------- */
+let ITEMS = [
+  // Pipes (iron_pipes)
+  { id:"IP001", category:"iron_pipes", name:"GI Pipe 15mm (1/2 inch)", unit:"piece", unit_price:320.00, gst_rate:18, hsn_code:"7306" },
+  { id:"IP002", category:"iron_pipes", name:"GI Pipe 25mm (1 inch)", unit:"piece", unit_price:980.00, gst_rate:18, hsn_code:"7306" },
+  { id:"IP003", category:"iron_pipes", name:"GI Pipe 50mm (2 inch)", unit:"piece", unit_price:1850.00, gst_rate:18, hsn_code:"7306" },
+  { id:"IP004", category:"iron_pipes", name:"MS Round Pipe 40mm", unit:"piece", unit_price:1450.00, gst_rate:18, hsn_code:"7306" },
+  { id:"IP005", category:"iron_pipes", name:"MS Square Pipe 25x25mm", unit:"piece", unit_price:890.00, gst_rate:18, hsn_code:"7306" },
+  { id:"IP006", category:"iron_pipes", name:"MS Square Pipe 50x50mm", unit:"piece", unit_price:1720.00, gst_rate:18, hsn_code:"7306" },
+  { id:"IP007", category:"iron_pipes", name:"PVC Conduit Pipe 20mm", unit:"piece", unit_price:85.00, gst_rate:18, hsn_code:"3917" },
+  { id:"IP008", category:"iron_pipes", name:"PVC SWR Pipe 110mm", unit:"piece", unit_price:680.00, gst_rate:18, hsn_code:"3917" },
+  { id:"IP009", category:"iron_pipes", name:"CPVC Pipe 25mm (SDR 11)", unit:"piece", unit_price:290.00, gst_rate:18, hsn_code:"3917" },
+
+  // Iron & Steel (iron_steel) - Priced per KG (sold by weight)
+  { id:"IS001", category:"iron_steel", name:"TMT Steel Bar 8mm Fe500", unit:"kg", unit_price:62.00, gst_rate:18, hsn_code:"7214" },
+  { id:"IS002", category:"iron_steel", name:"TMT Steel Bar 10mm Fe500", unit:"kg", unit_price:61.00, gst_rate:18, hsn_code:"7214" },
+  { id:"IS003", category:"iron_steel", name:"TMT Steel Bar 12mm Fe500", unit:"kg", unit_price:60.00, gst_rate:18, hsn_code:"7214" },
+  { id:"IS004", category:"iron_steel", name:"TMT Steel Bar 16mm Fe500D", unit:"kg", unit_price:59.00, gst_rate:18, hsn_code:"7214" },
+  { id:"IS005", category:"iron_steel", name:"TMT Steel Bar 20mm Fe550", unit:"kg", unit_price:58.50, gst_rate:18, hsn_code:"7214" },
+  { id:"IS006", category:"iron_steel", name:"MS Angle Joint 50x50x5mm", unit:"kg", unit_price:65.00, gst_rate:18, hsn_code:"7216" },
+  { id:"IS007", category:"iron_steel", name:"MS Flat Bar 25x3mm", unit:"kg", unit_price:70.00, gst_rate:18, hsn_code:"7216" },
+  { id:"IS008", category:"iron_steel", name:"MS Channel 75x40mm", unit:"kg", unit_price:64.00, gst_rate:18, hsn_code:"7216" },
+  { id:"IS009", category:"iron_steel", name:"Binding Wire 18 Gauge", unit:"kg", unit_price:95.00, gst_rate:18, hsn_code:"7217" },
+
+  // Cement (cement)
+  { id:"CM001", category:"cement", name:"UltraTech OPC Cement 53", unit:"bag", unit_price:420.00, gst_rate:28, hsn_code:"2523" },
+  { id:"CM002", category:"cement", name:"ACC Gold PPC Cement", unit:"bag", unit_price:395.00, gst_rate:28, hsn_code:"2523" },
+  { id:"CM003", category:"cement", name:"Ambuja Kawach Waterproof", unit:"bag", unit_price:460.00, gst_rate:28, hsn_code:"2523" },
+  { id:"CM004", category:"cement", name:"Birla Super OPC 43 Cement", unit:"bag", unit_price:380.00, gst_rate:28, hsn_code:"2523" },
+  { id:"CM005", category:"cement", name:"JSW Concreel HD Cement", unit:"bag", unit_price:415.00, gst_rate:28, hsn_code:"2523" },
+  { id:"CM006", category:"cement", name:"JK Super Strong Cement", unit:"bag", unit_price:370.00, gst_rate:28, hsn_code:"2523" },
+  { id:"CM007", category:"cement", name:"White Cement JK WallMaxX", unit:"bag", unit_price:850.00, gst_rate:28, hsn_code:"2523" },
+
+  // Tools (tools)
+  { id:"TL001", category:"tools", name:"Claw Hammer 500g", unit:"piece", unit_price:350.00, gst_rate:18, hsn_code:"8205" },
+  { id:"TL002", category:"tools", name:"Measuring Tape 5m", unit:"piece", unit_price:150.00, gst_rate:18, hsn_code:"9017" },
+  { id:"TL003", category:"tools", name:"Handsaw for Wood 18 inch", unit:"piece", unit_price:480.00, gst_rate:18, hsn_code:"8202" },
+  { id:"TL004", category:"tools", name:"Adjustable Spanner 10 inch", unit:"piece", unit_price:320.00, gst_rate:18, hsn_code:"8204" },
+  { id:"TL005", category:"tools", name:"Screwdriver Set (6 pieces)", unit:"piece", unit_price:290.00, gst_rate:18, hsn_code:"8205" }
+];
+
+let CATEGORY_LABELS = { all:"All", iron_pipes:"Pipes", iron_steel:"Iron & Steel", cement:"Cement", tools:"Tools" };
+let activeCategory = "all";
+let cart = {};
+let itemCounter = 100;
+let isAdmin = false;
+
+function fmt(n){ return "₹" + n.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+
+/* ---------- Login ---------- */
+document.getElementById('loginBtn').onclick = attemptLogin;
+document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') attemptLogin(); });
+
+function attemptLogin(){
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const err = document.getElementById('loginError');
+  if(!user || !pass){
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  isAdmin = (user.toLowerCase() === 'admin');
+  document.getElementById('adminBadge').style.display = isAdmin ? 'inline-block' : 'none';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  document.getElementById('invNo').textContent = "REF " + Math.floor(100000 + Math.random()*900000);
+  document.getElementById('invDate').textContent = new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+  renderTabs(); renderGrid(); renderInvoice();
+}
+
+document.getElementById('logoutBtn').onclick = ()=>{
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  cart = {};
+  isAdmin = false;
+};
+
+/* ---------- Tabs & Grid ---------- */
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  Object.keys(CATEGORY_LABELS).forEach(cat=>{
+    const el = document.createElement('div');
+    el.className = 'tab' + (activeCategory===cat ? ' active':'');
+    el.textContent = CATEGORY_LABELS[cat];
+    el.onclick = ()=>{ activeCategory = cat; renderTabs(); renderGrid(); };
+    tabs.appendChild(el);
+  });
+}
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const list = activeCategory==='all' ? ITEMS : ITEMS.filter(i=>i.category===activeCategory);
+  if(list.length === 0){
+    grid.innerHTML = '<div class="empty-catalog">No products in this category yet.</div>';
+    return;
+  }
+  list.forEach((item, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.animationDelay = (idx * 0.04) + 's';
+
+    const priceDisplay = isAdmin 
+      ? `<span class="price edit-price-trigger" style="cursor:pointer; text-decoration: underline dotted var(--accent);" title="Click to edit price">${fmt(item.unit_price)} ✎</span>`
+      : `<span class="price">${fmt(item.unit_price)}</span>`;
+
+    card.innerHTML = `
+      <div class="swatch">
+        <div class="tag">HSN ${item.hsn_code || '—'}</div>
+        <div class="initials">${item.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>
+      </div>
+      <div class="name">${item.name}</div>
+      <div class="meta">GST ${item.gst_rate}% · per ${item.unit}</div>
+      <div class="row">
+        <div>
+          ${priceDisplay}
+          <span class="unit">unit price</span>
+        </div>
+        <button class="addbtn" data-id="${item.id}">Add</button>
+      </div>
+    `;
+
+    if (isAdmin) {
+      const priceTrigger = card.querySelector('.edit-price-trigger');
+      priceTrigger.onclick = () => editProductPrice(item.id);
+    }
+
+    const btn = card.querySelector('.addbtn');
+    btn.onclick = ()=>{
+      btn.classList.remove('pulsed'); void btn.offsetWidth; btn.classList.add('pulsed');
+      addToCart(item.id);
+    };
+    grid.appendChild(card);
+  });
+}
+
+/* ---------- Cart / Invoice ---------- */
+function addToCart(id){ cart[id] = (cart[id]||0) + 1; renderInvoice(); }
+function changeQty(id, delta){
+  cart[id] = (cart[id]||0) + delta;
+  if(cart[id] <= 0) delete cart[id];
+  renderInvoice();
+}
+function removeItem(id){ delete cart[id]; renderInvoice(); }
+
+function editProductPrice(id) {
+  const item = ITEMS.find(i => i.id === id);
+  if (!item) return;
+  const newPrice = prompt(`Enter new unit price for ${item.name} (per ${item.unit}):`, item.unit_price);
+  if (newPrice === null) return;
+  const price = parseFloat(newPrice);
+  if (isNaN(price) || price <= 0) {
+    alert("Please enter a valid unit price.");
+    return;
+  }
+  item.unit_price = price;
+  renderGrid();
+  renderInvoice();
+}
+
+let lastTotal = 0;
+
+function renderInvoice(){
+  const linesEl = document.getElementById('lines');
+  const emptyEl = document.getElementById('emptyState');
+  const printBtn = document.getElementById('printBtn');
+  const entries = Object.entries(cart);
+
+  linesEl.innerHTML = '';
+  emptyEl.style.display = entries.length ? 'none' : 'block';
+  printBtn.disabled = entries.length === 0;
+
+  let subtotal = 0;
+  const gstTotals = {};
+
+  entries.forEach(([id, qty])=>{
+    const item = ITEMS.find(i=>i.id===id);
+    if(!item) return;
+    const lineTotal = item.unit_price * qty;
+    subtotal += lineTotal;
+    const taxAmt = lineTotal * (item.gst_rate/100);
+    gstTotals[item.gst_rate] = (gstTotals[item.gst_rate]||0) + taxAmt;
+
+    const row = document.createElement('div');
+    row.className = 'line-item';
+    row.innerHTML = `
+      <div class="li-top">
+        <span class="li-name">${item.name}</span>
+        <span class="li-total">${fmt(lineTotal)}</span>
+      </div>
+      <div class="li-bottom">
+        <div class="qty-controls">
+          <button data-act="minus">−</button>
+          <input type="number" class="qty-input" value="${qty}" step="${item.unit==='kg' ? '0.01':'1'}" min="0.01" style="width:62px; border:none; border-bottom:1px solid var(--line); background:none; color:var(--ink); text-align:center; font-weight:500;">
+          <span>${item.unit} × ${fmt(item.unit_price)}</span>
+          <button data-act="plus">+</button>
+        </div>
+        <div class="qty-print">${qty} ${item.unit} × ${fmt(item.unit_price)}</div>
+        <button class="li-remove">Remove</button>
+      </div>
+    `;
+    row.querySelector('[data-act="minus"]').onclick = ()=> changeQty(id, -1);
+    row.querySelector('[data-act="plus"]').onclick = ()=> changeQty(id, 1);
+    row.querySelector('.li-remove').onclick = ()=> removeItem(id);
+
+    const input = row.querySelector('.qty-input');
+    input.onchange = (e)=>{
+      let val = parseFloat(e.target.value);
+      if(isNaN(val) || val <= 0){
+        removeItem(id);
+      } else {
+        if(item.unit !== 'kg'){
+          val = Math.round(val);
+        }
+        cart[id] = val;
+        renderInvoice();
+      }
+    };
+    linesEl.appendChild(row);
+  });
+
+  const gstTotal = Object.values(gstTotals).reduce((a,b)=>a+b,0);
+  const grandTotal = subtotal + gstTotal;
+
+  document.getElementById('subtotal').textContent = fmt(subtotal);
+  const gstBreakdown = document.getElementById('gstBreakdown');
+  gstBreakdown.innerHTML = Object.entries(gstTotals)
+    .sort((a,b)=>a[0]-b[0])
+    .map(([rate,amt])=>`<div><span>GST @ ${rate}%</span><span>${fmt(amt)}</span></div>`)
+    .join('');
+
+  const grandEl = document.getElementById('grandTotal');
+  grandEl.textContent = fmt(grandTotal);
+  if(grandTotal !== lastTotal){
+    grandEl.classList.remove('tick'); void grandEl.offsetWidth; grandEl.classList.add('tick');
+  }
+  lastTotal = grandTotal;
+}
+
+document.getElementById('printBtn').onclick = ()=> window.print();
+
+/* ---------- Add Product Drawer ---------- */
+const overlay = document.getElementById('overlay');
+const drawer = document.getElementById('drawer');
+
+function openDrawer(){ overlay.classList.add('show'); drawer.classList.add('show'); }
+function closeDrawer(){
+  overlay.classList.remove('show'); drawer.classList.remove('show');
+  document.getElementById('pName').value = '';
+  document.getElementById('pPrice').value = '';
+  document.getElementById('pHsn').value = '';
+  document.getElementById('pNewCategory').value = '';
+  document.getElementById('newCategoryField').style.display = 'none';
+  document.getElementById('pCategory').value = 'iron_pipes';
+}
+document.getElementById('openDrawerBtn').onclick = openDrawer;
+document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+document.getElementById('cancelDrawerBtn').onclick = closeDrawer;
+overlay.onclick = closeDrawer;
+
+document.getElementById('pCategory').addEventListener('change', function(){
+  document.getElementById('newCategoryField').style.display = this.value === '__new__' ? 'block' : 'none';
+});
+
+document.getElementById('saveProductBtn').onclick = ()=>{
+  const name = document.getElementById('pName').value.trim();
+  const price = parseFloat(document.getElementById('pPrice').value);
+  const unit = document.getElementById('pUnit').value;
+  const gst = parseInt(document.getElementById('pGst').value);
+  const hsn = document.getElementById('pHsn').value.trim();
+  let category = document.getElementById('pCategory').value;
+
+  if(!name || isNaN(price) || price <= 0){
+    alert('Please enter a valid product name and price.');
+    return;
+  }
+
+  if(category === '__new__'){
+    const newCatName = document.getElementById('pNewCategory').value.trim();
+    if(!newCatName){ alert('Please name the new category.'); return; }
+    category = newCatName.toLowerCase().replace(/\s+/g, '_');
+    CATEGORY_LABELS[category] = newCatName;
+  }
+
+  itemCounter++;
+  const newItem = {
+    id: "NEW" + itemCounter,
+    category: category,
+    name: name,
+    unit: unit,
+    unit_price: price,
+    gst_rate: gst,
+    hsn_code: hsn || '—'
+  };
+  ITEMS.push(newItem);
+
+  renderTabs();
+  activeCategory = category;
+  renderTabs();
+  renderGrid();
+  closeDrawer();
+};
+</script>
+</body>
+</html>
